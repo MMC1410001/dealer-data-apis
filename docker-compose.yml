@@ -1,0 +1,71 @@
+name: dev-dealer-api
+version: "3.9"
+
+services:
+  dev-dealer-api:
+    build: .
+    container_name: dev-dealer-api
+    restart: unless-stopped
+
+    expose:
+      - "8000"
+
+    env_file:
+      - .env
+
+    read_only: true
+    tmpfs:
+      - /tmp
+
+    cpus: 2.0
+    mem_limit: 6g
+
+    depends_on:
+      - dev-postgres
+      - dev-redis
+
+    networks:
+      - nginx-network
+
+  dev-postgres:
+    image: postgres:16-alpine
+    container_name: dev-dealer-api-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: dealer_api
+      POSTGRES_USER: dealer_user
+      POSTGRES_PASSWORD: ChangeMe123!
+
+    ports:
+      - "5434:5432"
+
+    volumes:
+      - dev-dealer-api-postgres-data:/var/lib/postgresql/data
+
+    networks:
+      - nginx-network
+
+  dev-redis:
+    image: redis:7-alpine
+    container_name: dev-dealer-api-redis
+    restart: unless-stopped
+
+    command: redis-server --appendonly yes
+
+    ports:
+      - "6379:6379"
+
+    volumes:
+      - dev-dealer-api-redis-data:/data
+
+    networks:
+      - nginx-network
+
+volumes:
+  dev-dealer-api-postgres-data:
+  dev-dealer-api-redis-data:
+
+networks:
+  nginx-network:
+    external: true

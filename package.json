@@ -1,0 +1,15 @@
+{
+  "name": "dealer-apis-playwright",
+  "private": true,
+  "scripts": {
+    "test:api": "playwright test",
+    "test:api:ui": "playwright test --ui",
+    "test:k6:homepage": "k6 run tests/k6_homepage_peak.js",
+    "test:k6:homepage:10k": "k6 run -e VUS=10000 -e DURATION=60s tests/k6_homepage_peak.js",
+    "install:browsers": "playwright install",
+    "sync:playwright": "node -e \"require('fs').copyFileSync('tests/acme_test_api.txt','tests/acme_test_api.spec.js')\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

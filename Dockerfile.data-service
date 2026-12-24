@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+
+ENV HOME=/tmp
+ENV DUCKDB_MAX_CONCURRENT_QUERIES=16
+ENV DUCKDB_THREADS=4
+ENV DUCKDB_MEMORY_LIMIT=4GB
+ENV DUCKDB_TEMP_DIRECTORY=/tmp/duckdb_ds
+ENV DATA_REFRESH_INTERVAL_SECONDS=3600
+ENV GCS_PROCESSED_ON_START=1
+ENV REDIS_URL=""
+
+EXPOSE 8001
+
+CMD ["uvicorn", "src.data_service:internal_app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1", "--log-level", "info"]

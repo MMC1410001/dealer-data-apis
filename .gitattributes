@@ -1,0 +1,4 @@
+# Deployment config is per-environment: prod keeps its own names, ports and
+# volumes when development is merged in. Requires, once per clone:
+#   git config merge.ours.driver true
+docker-compose.yml merge=ours

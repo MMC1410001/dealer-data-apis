@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+gunicorn
+duckdb
+pandas
+openpyxl
+python-dotenv
+pytest
+httpx
+pyarrow
+asyncpg>=0.29
+redis[hiredis]>=5.0
+psycopg2-binary

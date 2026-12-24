@@ -1,0 +1,1152 @@
+{
+  "info": {
+    "name": "Cart Recommendations API",
+    "description": "Cart recommendations (/cart-recs). Set the apiKey collection variable (sent as x-api-key) before running. Example responses are real (lists shortened).",
+    "schema": "https://api.example.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.example.com"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "dealerId",
+      "value": "+91 90000 00000"
+    },
+    {
+      "key": "dealerIdC12",
+      "value": "+91 90000 00000"
+    },
+    {
+      "key": "dealerIdNoC12",
+      "value": "+91 90000 00000"
+    },
+    {
+      "key": "productCode",
+      "value": "972002"
+    },
+    {
+      "key": "version",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!/-> \\d{3}$/.test(pm.info.requestName)) {",
+          "  pm.test('status 200', () => pm.response.to.have.status(200));",
+          "  pm.test('json body', () => pm.response.to.be.json);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Recommendations",
+      "item": [
+        {
+          "name": "Channel 11 (same set as 10 / 21)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerId}}/recommendations?channel=11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "{{dealerId}}",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "11"
+                }
+              ]
+            },
+            "description": "Sections scheme / frequent / near_you plus scheme progress. Channels 10, 11, 21 return the same lists."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('channel_group = gen', () => pm.expect(j.channel_group).to.eql('gen'));",
+                  "pm.test('sections scheme / frequent / near_you', () => pm.expect(j.sections).to.have.all.keys('scheme','frequent','near_you'));",
+                  "pm.test('list lengths', () => { pm.expect(j.sections.scheme.length).to.be.at.most(20); pm.expect(j.sections.frequent.length).to.be.at.most(20); pm.expect(j.sections.near_you.length).to.be.at.most(10); });",
+                  "pm.test('no product repeats within a section', () => Object.values(j.sections).forEach(s => pm.expect(new Set(s.map(x => x.product_code)).size).to.eql(s.length)));",
+                  "pm.test('every scheme_id has progress', () => { const ids = new Set(j.schemes.map(s => s.scheme_id)); Object.values(j.sections).flat().forEach(x => x.scheme_ids.forEach(i => pm.expect(ids.has(i)).to.be.true)); });",
+                  "pm.test('frequent items carry reason', () => j.sections.frequent.forEach(x => pm.expect(['TOP','REPURCHASE_DUE']).to.include(x.reason)));",
+                  "pm.test('scheme items carry blend_model', () => j.sections.scheme.forEach(x => pm.expect(['value','volume']).to.include(x.blend_model)));",
+                  "pm.test('no why unless explain', () => Object.values(j.sections).flat().forEach(x => pm.expect(x).to.not.have.property('why')));",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build, trimmed)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerId}}/recommendations?channel=11",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "dealers",
+                    "{{dealerId}}",
+                    "recommendations"
+                  ],
+                  "query": [
+                    {
+                      "key": "channel",
+                      "value": "11"
+                    }
+                  ]
+                },
+                "description": "Sections scheme / frequent / near_you plus scheme progress. Channels 10, 11, 21 return the same lists."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"dealer_code\": \"+91 90000 00000\",\n  \"channel_group\": \"gen\",\n  \"territory\": \"AUX\",\n  \"sections\": {\n    \"scheme\": [\n      {\n        \"rank\": 1,\n        \"product_code\": \"932002\",\n        \"sku\": \"9320029900320\",\n        \"name\": \"NS White Calista Neo Star-20L\",\n        \"vol_per_unit\": 20.0,\n        \"days_90\": 29,\n        \"base_score\": 1.0502,\n        \"scheme_ids\": [\n          17\n        ],\n        \"variants\": {\n          \"mine\": [\n            [\n              \"9320029900320\",\n              15\n            ],\n            [\n              \"9320029901320\",\n              4\n            ],\n            \"... 2 more\"\n          ],\n          \"terr\": [\n            \"9320029901320\",\n            \"9320029999097\",\n            \"... 1 more\"\n          ],\n          \"shade\": \"9900\"\n        },\n        \"blend_model\": \"volume\"\n      },\n      {\n        \"rank\": 2,\n        \"product_code\": \"943010\",\n        \"sku\": \"9430109900310\",\n        \"name\": \"SBD White Style Super Bright-10kg\",\n        \"vol_per_unit\": 10.0,\n        \"days_90\": 15,\n        \"base_score\": 0.7366,\n        \"scheme_ids\": [\n          42\n        ],\n        \"variants\": {\n          \"mine\": [\n            [\n              \"9430109900310\",\n              9\n            ],\n            [\n              \"9430109900250\",\n              6\n            ],\n            \"... 2 more\"\n          ],\n          \"terr\": [\n            \"9430109900250\",\n            \"9430109900210\",\n            \"... 1 more\"\n          ],\n          \"shade\": \"9900\"\n        },\n        \"blend_model\": \"volume\"\n      },\n      \"... 18 more\"\n    ],\n    \"frequent\": [\n      {\n        \"rank\": 1,\n        \"product_code\": \"932002\",\n        \"sku\": \"9320029900320\",\n        \"name\": \"NS White Calista Neo Star-20L\",\n        \"vol_per_unit\": 20.0,\n        \"days_90\": 15,\n        \"base_score\": 1.0,\n        \"scheme_ids\": [\n          17\n        ],\n        \"variants\": {\n          \"mine\": [\n            [\n              \"9320029900320\",\n              15\n            ],\n            [\n              \"9320029901320\",\n              4\n            ],\n            \"... 2 more\"\n          ],\n          \"terr\": [\n            \"9320029901320\",\n            \"9320029999097\",\n            \"... 1 more\"\n          ],\n          \"shade\": \"9900\"\n        },\n        \"reason\": \"TOP\",\n        \"due\": false,\n        \"days_since\": 0,\n        \"cycle_days\": 3.5\n      },\n      {\n        \"rank\": 2,\n        \"product_code\": \"933021\",\n        \"sku\": \"9330219913820\",\n        \"name\": \"PF 13 Style Power Fit-20L\",\n        \"vol_per_unit\": 20.0,\n        \"days_90\": 2,\n        \"base_score\": 1.0,\n        \"scheme_ids\": [\n          16,\n          90\n        ],\n        \"variants\": {\n          \"mine\": [\n            [\n              \"9330218913820\",\n              3\n            ],\n            [\n              \"9330219913810\",\n              2\n            ],\n            \"... 2 more\"\n          ],\n          \"terr\": [\n            \"9330218913810\",\n            \"9330219913810\",\n            \"... 1 more\"\n          ],\n          \"shade\": \"8913\"\n        },\n        \"reason\": \"REPURCHASE_DUE\",\n        \"due\": true,\n        \"days_since\": 65,\n        \"cycle_days\": 10.0\n      },\n      \"... 18 more\"\n    ],\n    \"near_you\": [\n      {\n        \"rank\": 1,\n        \"product_code\": \"970007\",\n        \"sku\": \"9700079922210\",\n        \"name\": \"CL VLT - Colorant Violet-1L\",\n        \"vol_per_unit\": 1.0,\n        \"scheme_ids\": [],\n        \"variants\": {\n          \"mine\": [],\n          \"terr\": [\n            \"9700079922210\"\n          ],\n          \"shade\": \"9922\"\n        }\n      }\n    ]\n  },\n  \"schemes\": [\n    {\n      \"scheme_id\": 9,\n      \"days_left\": 14,\n      \"basis_now\": 264.85,\n      \"gsr_now\": 45106.52,\n      \"rs_per_unit\": 170.31,\n      \"typical_month\": 1947.68,\n      \"eb_required_level\": null\n    },\n    {\n      \"scheme_id\": 16,\n      \"days_left\": 14,\n      \"basis_now\": 0.0,\n      \"gsr_now\": 0.0,\n      \"rs_per_unit\": 96.18,\n      \"typical_month\": 716.0,\n      \"eb_required_level\": null\n    },\n    \"... 15 more\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Channel 21 (same as 11)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerId}}/recommendations?channel=21",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "{{dealerId}}",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "21"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('channel_group = gen', () => pm.expect(j.channel_group).to.eql('gen'));",
+                  "pm.test('sections scheme / frequent / near_you', () => pm.expect(j.sections).to.have.all.keys('scheme','frequent','near_you'));",
+                  "pm.test('list lengths', () => { pm.expect(j.sections.scheme.length).to.be.at.most(20); pm.expect(j.sections.frequent.length).to.be.at.most(20); pm.expect(j.sections.near_you.length).to.be.at.most(10); });",
+                  "pm.test('no product repeats within a section', () => Object.values(j.sections).forEach(s => pm.expect(new Set(s.map(x => x.product_code)).size).to.eql(s.length)));",
+                  "pm.test('every scheme_id has progress', () => { const ids = new Set(j.schemes.map(s => s.scheme_id)); Object.values(j.sections).flat().forEach(x => x.scheme_ids.forEach(i => pm.expect(ids.has(i)).to.be.true)); });",
+                  "pm.test('frequent items carry reason', () => j.sections.frequent.forEach(x => pm.expect(['TOP','REPURCHASE_DUE']).to.include(x.reason)));",
+                  "pm.test('scheme items carry blend_model', () => j.sections.scheme.forEach(x => pm.expect(['value','volume']).to.include(x.blend_model)));",
+                  "pm.test('no why unless explain', () => Object.values(j.sections).flat().forEach(x => pm.expect(x).to.not.have.property('why')));",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Channel 12 (institutional)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerIdC12}}/recommendations?channel=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "{{dealerIdC12}}",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Own lists from channel-12 history; no scheme section."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('channel_group = c12', () => pm.expect(j.channel_group).to.eql('c12'));",
+                  "pm.test('sections scheme / frequent / near_you', () => pm.expect(j.sections).to.have.all.keys('scheme','frequent','near_you'));",
+                  "pm.test('list lengths', () => { pm.expect(j.sections.scheme.length).to.be.at.most(20); pm.expect(j.sections.frequent.length).to.be.at.most(20); pm.expect(j.sections.near_you.length).to.be.at.most(10); });",
+                  "pm.test('no product repeats within a section', () => Object.values(j.sections).forEach(s => pm.expect(new Set(s.map(x => x.product_code)).size).to.eql(s.length)));",
+                  "pm.test('every scheme_id has progress', () => { const ids = new Set(j.schemes.map(s => s.scheme_id)); Object.values(j.sections).flat().forEach(x => x.scheme_ids.forEach(i => pm.expect(ids.has(i)).to.be.true)); });",
+                  "pm.test('frequent items carry reason', () => j.sections.frequent.forEach(x => pm.expect(['TOP','REPURCHASE_DUE']).to.include(x.reason)));",
+                  "pm.test('channel 12: no scheme section, no scheme progress', () => { pm.expect(j.sections.scheme.length).to.eql(0); pm.expect(j.schemes.length).to.eql(0); });",
+                  "pm.test('no why unless explain', () => Object.values(j.sections).flat().forEach(x => pm.expect(x).to.not.have.property('why')));",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerIdC12}}/recommendations?channel=12",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "dealers",
+                    "{{dealerIdC12}}",
+                    "recommendations"
+                  ],
+                  "query": [
+                    {
+                      "key": "channel",
+                      "value": "12"
+                    }
+                  ]
+                },
+                "description": "Own lists from channel-12 history; no scheme section."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"dealer_code\": \"+91 90000 00000\",\n  \"channel_group\": \"c12\",\n  \"territory\": \"AUX\",\n  \"sections\": {\n    \"scheme\": [],\n    \"frequent\": [\n      {\n        \"rank\": 1,\n        \"product_code\": \"916030\",\n        \"sku\": \"9160309901320\",\n        \"name\": \"E30 1 Prime E30-20L\",\n        \"vol_per_unit\": 20.0,\n        \"days_90\": 2,\n        \"base_score\": 1.0,\n        \"scheme_ids\": [],\n        \"variants\": {\n          \"mine\": [\n            [\n              \"9160309901320\",\n              2\n            ]\n          ],\n          \"terr\": [\n            \"9160309901320\",\n            \"9160309900320\"\n          ],\n          \"shade\": \"9901\"\n        },\n        \"reason\": \"REPURCHASE_DUE\",\n        \"due\": true,\n        \"days_since\": 73,\n        \"cycle_days\": 16.0\n      },\n      {\n        \"rank\": 2,\n        \"product_code\": \"916108\",\n        \"sku\": \"9161089900320\",\n        \"name\": \"E8 White Prime E8-20L\",\n        \"vol_per_unit\": 20.0,\n        \"days_90\": 2,\n        \"base_score\": 1.0,\n        \"scheme_ids\": [],\n        \"variants\": {\n          \"mine\": [\n            [\n              \"9161089900320\",\n              2\n            ]\n          ],\n          \"terr\": [\n            \"9161089900320\"\n          ],\n          \"shade\": \"9900\"\n        },\n        \"reason\": \"REPURCHASE_DUE\",\n        \"due\": true,\n        \"days_since\": 73,\n        \"cycle_days\": 16.0\n      },\n      \"... 9 more\"\n    ],\n    \"near_you\": [\n      {\n        \"rank\": 1,\n        \"product_code\": \"971003\",\n        \"sku\": \"9710039922250\",\n        \"name\": \"CMX 22 Alldry Crack Master Paste-5KG\",\n        \"vol_per_unit\": 5.0,\n        \"scheme_ids\": [],\n        \"variants\": {\n          \"mine\": [],\n          \"terr\": [\n            \"9710039922250\",\n            \"9710039922210\"\n          ],\n          \"shade\": \"9922\"\n        }\n      }\n    ]\n  },\n  \"schemes\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "No channel (defaults to 11)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerId}}/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "{{dealerId}}",
+                "recommendations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('channel_group = gen', () => pm.expect(j.channel_group).to.eql('gen'));",
+                  "pm.test('sections scheme / frequent / near_you', () => pm.expect(j.sections).to.have.all.keys('scheme','frequent','near_you'));",
+                  "pm.test('list lengths', () => { pm.expect(j.sections.scheme.length).to.be.at.most(20); pm.expect(j.sections.frequent.length).to.be.at.most(20); pm.expect(j.sections.near_you.length).to.be.at.most(10); });",
+                  "pm.test('no product repeats within a section', () => Object.values(j.sections).forEach(s => pm.expect(new Set(s.map(x => x.product_code)).size).to.eql(s.length)));",
+                  "pm.test('every scheme_id has progress', () => { const ids = new Set(j.schemes.map(s => s.scheme_id)); Object.values(j.sections).flat().forEach(x => x.scheme_ids.forEach(i => pm.expect(ids.has(i)).to.be.true)); });",
+                  "pm.test('frequent items carry reason', () => j.sections.frequent.forEach(x => pm.expect(['TOP','REPURCHASE_DUE']).to.include(x.reason)));",
+                  "pm.test('scheme items carry blend_model', () => j.sections.scheme.forEach(x => pm.expect(['value','volume']).to.include(x.blend_model)));",
+                  "pm.test('no why unless explain', () => Object.values(j.sections).flat().forEach(x => pm.expect(x).to.not.have.property('why')));",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reference data (fetch once per version)",
+      "item": [
+        {
+          "name": "Meta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/meta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "meta"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('version, as_of, rows', () => pm.expect(j).to.include.keys('version','as_of','rows'));",
+                  "pm.collectionVariables.set('version', j.version);",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/meta",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "meta"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"version\": 2,\n  \"as_of\": \"20261218\",\n  \"build_date\": \"2026-12-18\",\n  \"loaded_at\": \"2026-12-21T09:48:37.786411+00:00\",\n  \"rows\": {\n    \"dealer\": 47641,\n    \"scheme\": 300,\n    \"dealer_rec\": 1917723,\n    \"catalog_sku\": 9309,\n    \"dealer_scheme\": 935570\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Schemes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/schemes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "schemes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('schemes with slabs', () => { pm.expect(j.schemes.length).to.be.above(0); pm.expect(j.schemes[0]).to.include.keys('scheme_id','type','basis','cal_type','slabs','label'); });",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build, trimmed)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/schemes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "schemes"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"schemes\": [\n    {\n      \"scheme_id\": 1,\n      \"component\": \"ADDN WATERPROOFING 1\",\n      \"label\": \"Additional Offer on Alldry: WallnRoof 10, WallnRoof 12, WallnRoof 14^, Total Stop\",\n      \"type\": \"VOLUME\",\n      \"basis\": \"L\",\n      \"cal_type\": \"C\",\n      \"per_qty\": 100.0,\n      \"slabs\": [\n        [\n          100.0,\n          800.0\n        ]\n      ]\n    },\n    {\n      \"scheme_id\": 2,\n      \"component\": \"ALWD PU THINNER\",\n      \"label\": \"Allwood PU Thinner\",\n      \"type\": \"VOLUME\",\n      \"basis\": \"L\",\n      \"cal_type\": \"A\",\n      \"per_qty\": null,\n      \"slabs\": [\n        [\n          50.0,\n          2.0\n        ],\n        [\n          100.0,\n          4.0\n        ],\n        \"... 3 more\"\n      ]\n    },\n    \"... 298 more\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Catalog, channel 11",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/catalog?channel=11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "catalog"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "11"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('group gen, rows match cols', () => { pm.expect(j.channel_group).to.eql('gen'); pm.expect(j.rows[0].length).to.eql(j.cols.length); });",
+                  "const i = j.cols.indexOf('dealers'); pm.test('only SKUs sold in 10/11/21', () => j.rows.forEach(r => pm.expect(r[i]).to.be.above(0)));",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build, trimmed)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/catalog?channel=11",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "catalog"
+                  ],
+                  "query": [
+                    {
+                      "key": "channel",
+                      "value": "11"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"channel_group\": \"gen\",\n  \"cols\": [\n    \"sku\",\n    \"product_code\",\n    \"... 8 more\"\n  ],\n  \"rows\": [\n    [\n      \"9450709961711\",\n      \"100004EH\",\n      \"... 8 more\"\n    ],\n    [\n      \"9450709961231\",\n      \"100006EH\",\n      \"... 8 more\"\n    ],\n    \"... 1973 more\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Catalog, channel 12",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/catalog?channel=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "catalog"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "12"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('group c12', () => pm.expect(j.channel_group).to.eql('c12'));",
+                  "const i = j.cols.indexOf('dealers_c12'); pm.test('only SKUs sold in 12', () => j.rows.forEach(r => pm.expect(r[i]).to.be.above(0)));",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Model",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/model",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "model"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('reach curve and blend', () => pm.expect(j).to.include.keys('reach_curve','blend'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build, trimmed)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/model",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "model"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"blend\": {\n    \"value\": {\n      \"sd\": [\n        1.99026,\n        0.710788,\n        \"... 11 more\"\n      ],\n      \"coef\": [\n        0.128204,\n        0.077709,\n        \"... 11 more\"\n      ],\n      \"mean\": [\n        0.674775,\n        0.208864,\n        \"... 11 more\"\n      ],\n      \"rows\": 4605642,\n      \"features\": [\n        \"days90\",\n        \"days30\",\n        \"... 11 more\"\n      ],\n      \"base_rate\": 0.0427,\n      \"intercept\": -3.914964\n    },\n    \"volume\": {\n      \"sd\": [\n        2.223507,\n        0.789854,\n        \"... 11 more\"\n      ],\n      \"coef\": [\n        0.146444,\n        0.083033,\n        \"... 11 more\"\n      ],\n      \"mean\": [\n        0.790633,\n        0.245608,\n        \"... 11 more\"\n      ],\n      \"rows\": 3723055,\n      \"features\": [\n        \"days90\",\n        \"days30\",\n        \"... 11 more\"\n      ],\n      \"base_rate\": 0.0492,\n      \"intercept\": -3.767775\n    },\n    \"new near you\": {\n      \"sd\": [\n        0.154247,\n        0.326032,\n        \"... 5 more\"\n      ],\n      \"coef\": [\n        0.381206,\n        0.112796,\n        \"... 5 more\"\n      ],\n      \"mean\": [\n        0.269113,\n        0.535087,\n        \"... 5 more\"\n      ],\n      \"rows\": 5175983,\n      \"features\": [\n        \"pen\",\n        \"pen_trend\",\n        \"... 5 more\"\n      ],\n      \"base_rate\": 0.0123,\n      \"intercept\": -4.708592\n    }\n  },\n  \"impact_exp\": 0.25,\n  \"reach_curve\": {\n    \"VALUE\": [\n      [\n        0,\n        0.0062\n      ],\n      [\n        0.05,\n        0.0277\n      ],\n      \"... 13 more\"\n    ],\n    \"VOLUME\": [\n      [\n        0,\n        0.0077\n      ],\n      [\n        0.05,\n        0.0251\n      ],\n      \"... 13 more\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Product SKUs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/products/{{productCode}}/skus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "products",
+                "{{productCode}}",
+                "skus"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const j = pm.response.json();",
+                  "pm.test('skus of the product', () => j.skus.forEach(s => pm.expect(s.product_code).to.eql(pm.collectionVariables.get('productCode'))));",
+                  "pm.test('no prices in response', () => pm.expect(pm.response.text()).to.not.match(/\"(unit_)?price\"/));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build, trimmed)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/products/{{productCode}}/skus",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "products",
+                    "{{productCode}}",
+                    "skus"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"product_code\": \"972002\",\n  \"skus\": [\n    {\n      \"sku\": \"9720020020001\",\n      \"product_code\": \"972002\",\n      \"product_name\": \"BO Artist Painter MT 1.5inch Tube\",\n      \"shade_code\": \"T0020\",\n      \"shade_name\": \"T0020\",\n      \"pack\": \"1 EA\",\n      \"vol_per_unit\": 0.01,\n      \"dealers\": 525,\n      \"colour_code\": null,\n      \"dealers_c12\": 0\n    },\n    {\n      \"sku\": \"9720020030001\",\n      \"product_code\": \"972002\",\n      \"product_name\": \"BO Artist Painter MT 1.5inch Tube\",\n      \"shade_code\": \"T0030\",\n      \"shade_name\": \"T0030\",\n      \"pack\": \"1 EA\",\n      \"vol_per_unit\": 0.01,\n      \"dealers\": 81,\n      \"colour_code\": null,\n      \"dealers_c12\": 0\n    },\n    \"... 1 more\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "item": [
+        {
+          "name": "Unknown dealer -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/+91 90000 00000/recommendations?channel=11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "+91 90000 00000",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "11"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('has detail', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/dealers/+91 90000 00000/recommendations?channel=11",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "dealers",
+                    "+91 90000 00000",
+                    "recommendations"
+                  ],
+                  "query": [
+                    {
+                      "key": "channel",
+                      "value": "11"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"no recommendations for dealer\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unknown channel -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerId}}/recommendations?channel=7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "{{dealerId}}",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "7"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('has detail', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example (dev, 18 Dec 2026 build)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Encoding",
+                    "value": "gzip"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerId}}/recommendations?channel=7",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cart-recs",
+                    "dealers",
+                    "{{dealerId}}",
+                    "recommendations"
+                  ],
+                  "query": [
+                    {
+                      "key": "channel",
+                      "value": "7"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"unknown distribution channel (use 10, 11, 12 or 21)\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Dealer with no channel-12 buying -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/{{dealerIdNoC12}}/recommendations?channel=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "{{dealerIdNoC12}}",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "12"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('has detail', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown catalog channel -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/catalog?channel=99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "catalog"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "99"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('has detail', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown product -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/products/000000/skus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "products",
+                "000000",
+                "skus"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('has detail', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Injection-style id -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/dealers/1%27%20OR%201=1/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "dealers",
+                "1%27%20OR%201=1",
+                "recommendations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));",
+                  "pm.test('has detail', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No API key -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Encoding",
+                "value": "gzip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart-recs/meta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cart-recs",
+                "meta"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

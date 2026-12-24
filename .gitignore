@@ -1,0 +1,15 @@
+.env
+data/raw/
+*__pycache__*/
+venv/
+temp/
+*test_validation*
+node_modules/
+test-results/
+reports/
+*backup*
+
+src/*.xlsx
+src/*.csv
+src/*.parquet
+data/processed/*

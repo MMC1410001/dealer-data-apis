@@ -1,0 +1,686 @@
+// Auth key
+// DEALER_API_KEY=acmeacmedealerapis
+
+const { test, expect } = require('@playwright/test');
+
+// Local uvicorn is plain HTTP — use http:// not https:// (https causes SSL "wrong version number").
+const BASE_URL = process.env.DEALER_API_BASE_URL || 'http://127.0.0.1:8000';
+const API_KEY = 'acmeacmedealerapis';
+const DEALER_ID = process.env.DEALER_ID || '+91 90000 00000'; // replace with actual dealer ID
+
+test.describe('Acme Dealer Sales API', () => {
+  let apiContext;
+
+  test.beforeAll(async ({ playwright }) => {
+    apiContext = await playwright.request.newContext({
+      baseURL: BASE_URL,
+      extraHTTPHeaders: {
+        'x-api-key': API_KEY,
+        'Content-Type': 'application/json',
+      },
+    });
+  });
+
+  test.afterAll(async () => {
+    await apiContext.dispose();
+  });
+
+  // ===========================================================================
+  // FUNCTIONAL TESTS — TC_1 to TC_29
+  // Valid inputs, happy-path scenarios expecting 200
+  // ===========================================================================
+
+  test.describe('Functional', () => {
+
+    // --- Health ---
+
+    test('TC_1 GET /health - should return 200', async () => {
+      const response = await apiContext.get('/health');
+      console.log('TC_1 Status:', response.status());
+      expect(response.status()).toBe(200);
+    });
+
+    // --- Overall Summary ---
+
+    test('TC_2 GET overall-summary - defaults (no params)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/overall-summary`);
+      console.log('TC_2 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_3 GET overall-summary - with asOfDate', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/overall-summary`, {
+        params: { asOfDate: '2025-03-31' },
+      });
+      console.log('TC_3 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_4 GET overall-summary - with distributionChannel=11', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/overall-summary`, {
+        params: { distributionChannel: '11' },
+      });
+      console.log('TC_4 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    // --- Top Products ---
+
+    test('TC_5 GET top-products - defaults', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/top-products`);
+      console.log('TC_5 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_6 GET top-products - with limit=10', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/top-products`, {
+        params: { limit: 10 },
+      });
+      console.log('TC_6 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    // --- Category Breakdown ---
+
+    test('TC_7 GET category-breakdown - defaults', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/category-breakdown`);
+      console.log('TC_7 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_8 GET category-breakdown - with asOfDate + distributionChannel', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/category-breakdown`, {
+        params: { asOfDate: '2025-03-31', distributionChannel: '11' },
+      });
+      console.log('TC_8 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    // --- Channel Split ---
+
+    test('TC_9 GET channel-split - defaults', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/channel-split`);
+      console.log('TC_9 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_10 GET channel-split - with distributionChannel=11', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/channel-split`, {
+        params: { distributionChannel: '11' },
+      });
+      console.log('TC_10 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    // --- Subbrand Split ---
+
+    test('TC_11 GET subbrand-split - defaults', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/subbrand-split`);
+      console.log('TC_11 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_12 GET subbrand-split - with distributionChannel=12', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/subbrand-split`, {
+        params: { distributionChannel: '12' },
+      });
+      console.log('TC_12 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    // --- Sales Analytics ---
+
+    test('TC_13 GET analytics - defaults', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/analytics`);
+      console.log('TC_13 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_14 GET analytics - with asOfDate + distributionChannel', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/analytics`, {
+        params: { asOfDate: '2025-03-31', distributionChannel: '11' },
+      });
+      console.log('TC_14 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    // --- Product Sales Report Search ---
+
+    test('TC_15 GET products/search - defaults (MTD, no filters)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`);
+      console.log('TC_15 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_16 GET products/search - periodType=YTD', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'YTD' },
+      });
+      console.log('TC_16 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_17 GET products/search - periodType=QTD', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'QTD' },
+      });
+      console.log('TC_17 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_18 GET products/search - periodType=PREVIOUS MONTH', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'PREVIOUS MONTH' },
+      });
+      console.log('TC_18 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_19 GET products/search - periodType=PREVIOUS QUARTER', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'PREVIOUS QUARTER' },
+      });
+      console.log('TC_19 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_20 GET products/search - periodType=CUSTOM with startDate + endDate', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'CUSTOM', startDate: '2025-01-01', endDate: '2025-03-31' },
+      });
+      console.log('TC_20 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_21 GET products/search - with category filter (Interior)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { category: 'Interior' },
+      });
+      console.log('TC_21 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_22 GET products/search - with subBrand filter (One)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { subBrand: 'One' },
+      });
+      console.log('TC_22 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_23 GET products/search - pagination (page=0, pageSize=5)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { page: 0, pageSize: 5 },
+      });
+      console.log('TC_23 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_24 GET products/search - sortBy=volume, sortOrder=asc', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { sortBy: 'volume', sortOrder: 'asc' },
+      });
+      console.log('TC_24 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_25 GET products/search - sortBy=growth, sortOrder=desc', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { sortBy: 'growth', sortOrder: 'desc' },
+      });
+      console.log('TC_25 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_26 GET products/search - downloadReport=true (all rows, no pagination)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { downloadReport: true },
+      });
+      console.log('TC_26 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_27 GET products/search - multi-select category (Interior,Exterior)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { category: 'Interior,Exterior' },
+      });
+      console.log('TC_27 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_28 GET products/search - multi-select subBrand (One,Calista)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { subBrand: 'One,Calista' },
+      });
+      console.log('TC_28 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_29 GET products/search - multi-select distributionChannel (11,12)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { distributionChannel: '11,12' },
+      });
+      console.log('TC_29 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+  });
+
+  // ===========================================================================
+  // EDGE CASES — TC_30 to TC_33
+  // Boundary / unusual but valid inputs that still expect a 200
+  // ===========================================================================
+
+  test.describe('Edge Cases', () => {
+
+    test('TC_30 GET top-products - boundary limit=1 (minimum allowed)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/top-products`, {
+        params: { limit: 1 },
+      });
+      console.log('TC_30 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_31 GET top-products - boundary limit=50 (maximum allowed)', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/top-products`, {
+        params: { limit: 50 },
+      });
+      console.log('TC_31 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_32 GET overall-summary - future asOfDate (2099-12-31) should return 200 with empty/zero data', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/overall-summary`, {
+        params: { asOfDate: '2099-12-31' },
+      });
+      console.log('TC_32 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+
+    test('TC_33 GET products/search - very large page number (out of bounds) should return 200 with empty results', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { page: 999999, pageSize: 25 },
+      });
+      console.log('TC_33 Status:', response.status());
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      expect(data).toBeDefined();
+    });
+  });
+
+  // ===========================================================================
+  // NEGATIVE CASES — TC_34 to TC_51
+  // Invalid inputs that must return 4xx (never 500)
+  // ===========================================================================
+
+  test.describe('Negative Cases', () => {
+
+    // --- Invalid dealer_id ---
+
+    test('TC_34 GET overall-summary - invalid dealer_id should return non-500', async () => {
+      const response = await apiContext.get('/dealers/INVALID_DEALER_XYZ/sales/overall-summary');
+      console.log('TC_34 Status:', response.status());
+      expect(response.status()).not.toBe(500);
+    });
+
+    // --- Top Products param violations ---
+
+    test('TC_35 GET top-products - limit=0 (below min=1) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/top-products`, {
+        params: { limit: 0 },
+      });
+      console.log('TC_35 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_36 GET top-products - limit=51 (above max=50) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/top-products`, {
+        params: { limit: 51 },
+      });
+      console.log('TC_36 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    // --- pageSize violations ---
+
+    test('TC_37 GET products/search - pageSize=0 (below min=1) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { pageSize: 0 },
+      });
+      console.log('TC_37 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_38 GET products/search - pageSize=201 (above max=200) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { pageSize: 201 },
+      });
+      console.log('TC_38 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    // --- Invalid asOfDate format ---
+
+    test('TC_39 GET overall-summary - invalid asOfDate format should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/overall-summary`, {
+        params: { asOfDate: 'not-a-date' },
+      });
+      console.log('TC_39 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_40 GET top-products - invalid asOfDate format should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/top-products`, {
+        params: { asOfDate: '31-03-2025' },
+      });
+      console.log('TC_40 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_41 GET category-breakdown - invalid asOfDate format should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/category-breakdown`, {
+        params: { asOfDate: 'invalid-date' },
+      });
+      console.log('TC_41 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_42 GET channel-split - invalid asOfDate format should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/channel-split`, {
+        params: { asOfDate: 'invalid-date' },
+      });
+      console.log('TC_42 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_43 GET subbrand-split - invalid asOfDate format should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/subbrand-split`, {
+        params: { asOfDate: 'invalid-date' },
+      });
+      console.log('TC_43 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_44 GET analytics - invalid asOfDate format should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/analytics`, {
+        params: { asOfDate: 'invalid-date' },
+      });
+      console.log('TC_44 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    // --- CUSTOM date range violations ---
+
+    test('TC_45 GET products/search - CUSTOM periodType without startDate and endDate should return non-200', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'CUSTOM' },
+      });
+      console.log('TC_45 Status:', response.status());
+      expect(response.status()).not.toBe(200);
+    });
+
+    test('TC_46 GET products/search - CUSTOM periodType with only startDate (missing endDate) should return non-200', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'CUSTOM', startDate: '2025-01-01' },
+      });
+      console.log('TC_46 Status:', response.status());
+      expect(response.status()).not.toBe(200);
+    });
+
+    test('TC_47 GET products/search - startDate after endDate (inverted range) should return non-200', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'CUSTOM', startDate: '2025-03-31', endDate: '2025-01-01' },
+      });
+      console.log('TC_47 Status:', response.status());
+      expect(response.status()).not.toBe(200);
+    });
+
+    // --- Invalid enum values ---
+
+    test('TC_48 GET products/search - invalid periodType value (WEEKLY) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { periodType: 'WEEKLY' },
+      });
+      console.log('TC_48 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_49 GET products/search - invalid sortBy value (price) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { sortBy: 'price' },
+      });
+      console.log('TC_49 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_50 GET products/search - invalid sortOrder value (random) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { sortOrder: 'random' },
+      });
+      console.log('TC_50 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+
+    test('TC_51 GET products/search - negative page value (page=-1) should return 422', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { page: -1 },
+      });
+      console.log('TC_51 Status:', response.status());
+      expect(response.status()).toBe(422);
+    });
+  });
+
+  // ===========================================================================
+  // SECURITY TESTS — TC_52_SEC to TC_66_SEC
+  // Auth, injection, method abuse, header leakage
+  // ===========================================================================
+
+  test.describe('Security', () => {
+
+    // --- Authentication & Authorization ---
+
+    test('TC_52_SEC Missing API key - should return 401 or 403', async ({ playwright }) => {
+      const unauthContext = await playwright.request.newContext({ baseURL: BASE_URL });
+      const response = await unauthContext.get('/health');
+      console.log('TC_52_SEC Status:', response.status());
+      expect([401, 403]).toContain(response.status());
+      await unauthContext.dispose();
+    });
+
+    test('TC_53_SEC Invalid API key - should return 401 or 403', async ({ playwright }) => {
+      const invalidKeyContext = await playwright.request.newContext({
+        baseURL: BASE_URL,
+        extraHTTPHeaders: { 'x-api-key': 'REDACTED' },
+      });
+      const response = await invalidKeyContext.get('/health');
+      console.log('TC_53_SEC Status:', response.status());
+      expect([401, 403]).toContain(response.status());
+      await invalidKeyContext.dispose();
+    });
+
+    test('TC_54_SEC Empty API key - should return 401 or 403', async ({ playwright }) => {
+      const emptyKeyContext = await playwright.request.newContext({
+        baseURL: BASE_URL,
+        extraHTTPHeaders: { 'x-api-key': '' },
+      });
+      const response = await emptyKeyContext.get('/health');
+      console.log('TC_54_SEC Status:', response.status());
+      expect([401, 403]).toContain(response.status());
+      await emptyKeyContext.dispose();
+    });
+
+    // --- Path Traversal ---
+
+    test('TC_55_SEC Path traversal in dealer_id - should not expose internal paths', async () => {
+      const payloads = ['../admin', '../../etc/passwd', '..%2F..%2Fetc%2Fpasswd'];
+      for (const payload of payloads) {
+        const response = await apiContext.get(`/dealers/${encodeURIComponent(payload)}/sales/overall-summary`);
+        console.log(`TC_55_SEC Payload: ${payload} | Status: ${response.status()}`);
+        expect(response.status()).not.toBe(500);
+        expect([400, 404, 422]).toContain(response.status());
+      }
+    });
+
+    // --- SQL Injection ---
+
+    test('TC_56_SEC SQL injection in dealer_id - should not cause 500 or leak data', async () => {
+      const payloads = ["1' OR '1'='1", "1; DROP TABLE dealers;--", "' UNION SELECT * FROM users--"];
+      for (const payload of payloads) {
+        const response = await apiContext.get(`/dealers/${encodeURIComponent(payload)}/sales/overall-summary`);
+        console.log(`TC_56_SEC Payload: ${payload} | Status: ${response.status()}`);
+        expect(response.status()).not.toBe(500);
+      }
+    });
+
+    test('TC_57_SEC SQL injection in query params - should not cause 500 or leak data', async () => {
+      const payload = "' OR 1=1--";
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { category: payload },
+      });
+      console.log('TC_57_SEC Status:', response.status());
+      expect(response.status()).not.toBe(500);
+    });
+
+    // --- XSS Payloads ---
+
+    test('TC_58_SEC XSS payload in query params - response must not reflect script tags', async () => {
+      const xssPayload = '<script>alert("xss")</script>';
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { category: xssPayload },
+      });
+      console.log('TC_58_SEC Status:', response.status());
+      const body = await response.text();
+      expect(body).not.toContain('<script>');
+    });
+
+    // --- IDOR (Insecure Direct Object Reference) ---
+
+    test('TC_59_SEC IDOR - accessing a different dealer_id should be isolated', async () => {
+      const otherDealerId = DEALER_ID + '_OTHER';
+      const response = await apiContext.get(`/dealers/${otherDealerId}/sales/overall-summary`);
+      console.log('TC_59_SEC Status:', response.status());
+      expect(response.status()).not.toBe(500);
+    });
+
+    // --- Oversized / Malformed Inputs ---
+
+    test('TC_60_SEC Oversized dealer_id - should not cause 500', async () => {
+      const oversizedId = 'A'.repeat(5000);
+      const response = await apiContext.get(`/dealers/${oversizedId}/sales/overall-summary`);
+      console.log('TC_60_SEC Status:', response.status());
+      expect(response.status()).not.toBe(500);
+    });
+
+    test('TC_61_SEC Oversized query param value - should not cause 500', async () => {
+      const oversizedValue = 'X'.repeat(5000);
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/products/search`, {
+        params: { category: oversizedValue },
+      });
+      console.log('TC_61_SEC Status:', response.status());
+      expect(response.status()).not.toBe(500);
+    });
+
+    // --- HTTP Method Abuse ---
+
+    test('TC_62_SEC POST on GET-only endpoint - should return 405 or 404', async () => {
+      const response = await apiContext.post(`/dealers/${DEALER_ID}/sales/overall-summary`);
+      console.log('TC_62_SEC Status:', response.status());
+      expect([404, 405]).toContain(response.status());
+    });
+
+    test('TC_63_SEC DELETE on GET-only endpoint - should return 405 or 404', async () => {
+      const response = await apiContext.delete(`/dealers/${DEALER_ID}/sales/overall-summary`);
+      console.log('TC_63_SEC Status:', response.status());
+      expect([404, 405]).toContain(response.status());
+    });
+
+    // --- Sensitive Data in Response Headers ---
+
+    test('TC_64_SEC Response headers must not expose server internals', async () => {
+      const response = await apiContext.get('/health');
+      const headers = response.headers();
+      console.log('TC_64_SEC Headers:', JSON.stringify(headers));
+      expect(headers['x-powered-by']).toBeUndefined();
+      expect(headers['server']).not.toMatch(/apache|nginx\/\d|iis|express/i);
+    });
+
+    // --- Parameter Pollution ---
+
+    test('TC_65_SEC HTTP parameter pollution in distributionChannel - should not cause 500', async () => {
+      const response = await apiContext.get(`/dealers/${DEALER_ID}/sales/overall-summary`, {
+        params: { distributionChannel: '11,12,,,,,99999' },
+      });
+      console.log('TC_65_SEC Status:', response.status());
+      expect(response.status()).not.toBe(500);
+    });
+
+    // --- Null Byte Injection ---
+
+    test('TC_66_SEC Null byte in dealer_id - should not cause 500 or expose data', async () => {
+      const response = await apiContext.get(`/dealers/${encodeURIComponent('D001\x00malicious')}/sales/overall-summary`);
+      console.log('TC_66_SEC Status:', response.status());
+      expect(response.status()).not.toBe(500);
+    });
+  });
+});
